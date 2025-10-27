@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="stylecalendario.css">
+  <title>Calendário de Eventos - Festival Cultural</title>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Calendário de Eventos - Festival Cultural 2025</h1>
+    </header>
+    <div class="calendar">
+      <div class="calendar-header">
+        <button onclick="prevMonth()">◄</button>
+        <h2 id="month-year"></h2>
+        <button onclick="nextMonth()">►</button>
+      </div>
+      <div class="calendar-grid" id="calendar-grid">
+        <!-- Calendário será gerado pelo JavaScript -->
+      </div>
+    </div>
+    <footer>
+      <p>Festival Cultural 2025 &copy; Todos os direitos reservados</p>
+    </footer>
+  </div>
+
+  <script>
+    let currentDate = new Date(2025, 9, 1); // Outubro de 2025
+    let events = {
+      '2025-10-10': ['Show de Música ao Vivo - Praça Central, 19:00'],
+      '2025-10-11': ['Exposição de Arte - Galeria Municipal, 10:00'],
+      '2025-10-12': ['Feira Gastronômica - Parque da Cidade, 12:00']
+    };
+
+    function renderCalendar() {
+      const monthYear = document.getElementById('month-year');
+      const calendarGrid = document.getElementById('calendar-grid');
+      calendarGrid.innerHTML = '';
+
+      const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                          'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      monthYear.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+      // Dias da semana
+      const daysOfWeek = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      daysOfWeek.forEach(day => {
+        const dayName = document.createElement('div');
+        dayName.className = 'day-name';
+        dayName.textContent = day;
+        calendarGrid.appendChild(dayName);
+      });
+
+      // Primeiro dia do mês
+      const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
+      const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+
+      // Dias vazios antes do início do mês
+      for (let i = 0; i < firstDay; i++) {
+        const emptyDay = document.createElement('div');
+        emptyDay.className = 'calendar-day empty';
+        calendarGrid.appendChild(emptyDay);
+      }
+
+      // Dias do mês
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'calendar-day';
+        dayDiv.innerHTML = `
+          <div class="day-number">${day}</div>
+          <div class="events" id="events-${dateStr}">
+            ${events[dateStr] ? events[dateStr].map(event => `<div class="event">${event}</div>`).join('') : ''}
+          </div>
+          <div class="event-input">
+            <textarea placeholder="Adicionar evento..." id="textarea-${dateStr}"></textarea>
+            <button class="add-event-btn" onclick="addEvent('${dateStr}', document.getElementById('textarea-${dateStr}').value); document.getElementById('textarea-${dateStr}').value=''">+</button>
+          </div>
+        `;
+        calendarGrid.appendChild(dayDiv);
+      }
+    }
+
+    function addEvent(date, eventText) {
+      if (eventText.trim()) {
+        if (!events[date]) events[date] = [];
+        events[date].push(eventText);
+        renderCalendar();
+      }
+    }
+
+    function prevMonth() {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    }
+
+    function nextMonth() {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    }
+
+    // Inicializar calendário
+    renderCalendar();
+  </script>
+</body>
+</html>
